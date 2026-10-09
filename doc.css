@@ -139,3 +139,35 @@ main.content pre code {
     color: #c9d1d9;
     font-size: 0.95rem;
 }
+
+#doc-card ol,
+#doc-card ul {
+    padding-left: 1.5rem !important;
+    margin: 1rem 0 !important;
+}
+
+#doc-card ol {
+    list-style-type: decimal !important;
+}
+
+#doc-card ul {
+    list-style-type: disc !important;
+}
+
+#doc-card li {
+    color: #c9d1d9;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 0.4rem;
+}
+
+#doc-card li::marker {
+    color: #58a6ff;
+    font-weight: 600;
+}
+
+#doc-card li > ul,
+#doc-card li > ol {
+    margin: 0.3rem 0 0.3rem 0 !important;
+    padding-left: 1.25rem !important;
+}
