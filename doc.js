@@ -78,11 +78,11 @@ async function parseHTML(content) {
         if (content.language === "markdown") {
             return marked.parse(content.value);
         } else {
-            //window.location.href = "/";
+            window.location.href = "/";
             console.error("Unsuported doc language: "+content.language);
         }
     } else {
-        //window.location.href = "/";
+        window.location.href = "/";
         console.error("Unseported content type: "+content.type);
     }
 }
@@ -160,7 +160,7 @@ async function renderContent() {
     const sub = urlParams.get('s');
 
     if (!project || project === '/') {
-        //window.location.href = "/";
+        window.location.href = "/";
         return;
     }
 
@@ -208,7 +208,7 @@ async function renderContent() {
         hljs.highlightAll();
         attachCopyButtons(card);
     } catch (err) {
-        //window.location.href = "/";
+        window.location.href = "/";
         console.error("Failed to load documentation:", err);
     }
 }
