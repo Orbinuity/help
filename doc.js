@@ -21,7 +21,7 @@ async function parseDoc(markdownText) {
     await loadMarked();
 
     const tokens = marked.lexer(markdownText);
-    
+
     const root = { level: 0, children: {} };
     const stack = [root];
 
@@ -54,7 +54,7 @@ async function parseDoc(markdownText) {
 
             const parent = stack[stack.length - 1];
             parent.children[token.text] = newNode;
-            
+
             stack.push(newNode);
         } else if (token.type !== 'space') {
             const current = stack[stack.length - 1];
@@ -69,7 +69,7 @@ async function parseDoc(markdownText) {
 
 async function parseHTML(content) {
     await loadMarked();
-    
+
     if (content.type === "plain") {
         let cardDesc = document.createElement("p");
         cardDesc.textContent = content.value;
@@ -79,36 +79,54 @@ async function parseHTML(content) {
             return marked.parse(content.value);
         } else {
             window.location.href = "/";
-            console.error("Unsuported doc language: "+content.language);
+            console.error("Unsuported doc language: " + content.language);
         }
     } else {
         window.location.href = "/";
-        console.error("Unseported content type: "+content.type);
+        console.error("Unseported content type: " + content.type);
     }
+}
+
+function buildNavList(children, project, parentPath = [], depth = 0) {
+    const ul = document.createElement("ul");
+    if (depth > 0) {
+        ul.style.paddingLeft = "12px";
+        ul.style.margin = "0";
+        ul.style.listStyle = "none";
+    }
+
+    for (const key of Object.keys(children)) {
+        const currentPath = [...parentPath, key];
+        const li = document.createElement("li");
+
+        if (depth > 0) {
+            li.className = "sub-link";
+        }
+
+        const params = new URLSearchParams();
+        params.set("project", project);
+        currentPath.forEach((segment) => params.append("p", segment));
+
+        const a = document.createElement("a");
+        a.href = `?${params.toString()}`;
+        a.textContent = key;
+        li.appendChild(a);
+
+        const subChildren = children[key].children;
+        if (subChildren && Object.keys(subChildren).length > 0) {
+            li.appendChild(buildNavList(subChildren, project, currentPath, depth + 1));
+        }
+
+        ul.appendChild(li);
+    }
+
+    return ul;
 }
 
 function generateNav(children, project) {
     const div = document.createElement("nav-group");
     div.className = "nav-group";
-    const ul = document.createElement("ul");
-    for (const child of Object.keys(children)) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = `?project=${encodeURIComponent(project)}&h=${encodeURIComponent(child)}`;
-        a.innerText = child;
-        li.innerHTML = a.outerHTML;
-        ul.innerHTML += li.outerHTML;
-        for (const subChild of Object.keys(children[child].children)) {
-            const li = document.createElement("li");
-            li.className = "sub-link";
-            const a = document.createElement("a");
-            a.href = `?project=${encodeURIComponent(project)}&h=${encodeURIComponent(child)}&s=${encodeURIComponent(subChild)}`;
-            a.innerText = subChild;
-            li.innerHTML = a.outerHTML;
-            ul.innerHTML += li.outerHTML;
-        }
-    }
-    div.innerHTML = ul.outerHTML;
+    div.appendChild(buildNavList(children, project));
     return div;
 }
 
@@ -156,8 +174,7 @@ function attachCopyButtons(container) {
 async function renderContent() {
     const urlParams = new URLSearchParams(window.location.search);
     const project = urlParams.get('project');
-    const header = urlParams.get('h');
-    const sub = urlParams.get('s');
+    const path = urlParams.getAll('p');
 
     if (!project || project === '/') {
         window.location.href = "/";
@@ -177,33 +194,33 @@ async function renderContent() {
         const firstKey = Object.keys(doc)[0];
         const firstDoc = Object.values(doc)[0];
 
+        nav.innerHTML = "";
         const a = document.createElement("a");
         a.href = `?project=${encodeURIComponent(project)}`;
-        a.style = "color: white;"
+        a.style.color = "white";
         const h2 = document.createElement("h2");
-        h2.textContent = firstKey
-        a.innerHTML = h2.outerHTML
-        nav.innerHTML = a.outerHTML;
-        nav.innerHTML += generateNav(firstDoc.children, project).outerHTML;
+        h2.textContent = firstKey;
+        a.appendChild(h2);
+        nav.appendChild(a);
+        nav.appendChild(generateNav(firstDoc.children, project));
 
-        let targetContent;
-        if (header) {
-            if (sub) {
-                title.textContent = `${firstKey} | ${sub}`;
-                name.textContent = sub;
-                targetContent = firstDoc.children[header].children[sub].content[0];
+        let currentNode = firstDoc;
+        let currentTitle = firstKey;
+
+        for (const segment of path) {
+            if (currentNode.children && currentNode.children[segment]) {
+                currentNode = currentNode.children[segment];
+                currentTitle = segment;
             } else {
-                title.textContent = `${firstKey} | ${header}`;
-                name.textContent = header;
-                targetContent = firstDoc.children[header].content[0];
+                throw new Error(`Header not found: ${segment}`);
             }
-        } else {
-            title.textContent = firstKey;
-            name.textContent = firstKey;
-            targetContent = firstDoc.content[0];
         }
 
-        card.innerHTML = await parseHTML(targetContent);
+        title.textContent = path.length > 0 ? `${firstKey} | ${currentTitle}` : firstKey;
+        name.textContent = currentTitle;
+
+        const targetContent = currentNode.content[0];
+        card.innerHTML = targetContent ? await parseHTML(targetContent) : "";
 
         hljs.highlightAll();
         attachCopyButtons(card);
