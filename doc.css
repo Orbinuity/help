@@ -71,6 +71,8 @@ main.content pre code {
     background: transparent !important;
     padding: 0 !important;
     display: block;
+    white-space: pre-wrap;
+    word-break: break-word;
 }
 
 code.language-bash, 
@@ -81,11 +83,6 @@ code.language-powershell {
 pre:has(code.language-bash),
 pre:has(code.language-powershell) {
     border-left: 4px solid #58a6ff;
-}
-
-main.content pre code {
-    white-space: pre-wrap;
-    word-break: break-word;
 }
 
 #doc-card.card, 
@@ -123,6 +120,15 @@ main.content pre code {
     line-height: 1.6;
     margin-top: 0;
     margin-bottom: 1.5rem;
+}
+
+#doc-card a {
+    color: #58a6ff;
+    text-decoration: none;
+}
+
+#doc-card a:hover {
+    text-decoration: underline;
 }
 
 #doc-card blockquote {
@@ -170,4 +176,39 @@ main.content pre code {
 #doc-card li > ol {
     margin: 0.3rem 0 0.3rem 0 !important;
     padding-left: 1.25rem !important;
+}
+
+#doc-card .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+#doc-card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 0.95rem;
+    border: 1px solid #30363d;
+}
+
+#doc-card thead {
+    background-color: rgba(110, 118, 129, 0.15);
+}
+
+#doc-card th,
+#doc-card td {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+}
+
+#doc-card th {
+    font-weight: 600;
+    color: #f0f6fc;
+}
+
+#doc-card tbody tr:nth-child(even) {
+    background-color: rgba(110, 118, 129, 0.06);
 }
