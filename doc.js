@@ -171,6 +171,17 @@ function attachCopyButtons(container) {
     });
 }
 
+function wrapTables(container) {
+    container.querySelectorAll('table').forEach((table) => {
+        if (table.parentElement?.classList.contains('table-wrapper')) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+    });
+}
+
 async function renderContent() {
     const urlParams = new URLSearchParams(window.location.search);
     const project = urlParams.get('project');
@@ -224,6 +235,7 @@ async function renderContent() {
 
         hljs.highlightAll();
         attachCopyButtons(card);
+        wrapTables(card);
     } catch (err) {
         window.location.href = "/";
         console.error("Failed to load documentation:", err);
